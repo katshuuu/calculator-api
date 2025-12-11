@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор API | Express.js</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-calculator"></i>
+                <div class="logo-text">
+                    <h1>мини-калькулятор</h1>
+                    <p class="subtitle">Контрольная работа по Express.js</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="calculator-section">
+                    <div class="section-header">
+                        <i class="fas fa-calculator"></i>
+                        <h2>Интерактивный калькулятор с API</h2>
+                    </div>
+                    
+                    <div class="calculator">
+                        <div class="calculator-display">
+                            <div class="expression-display" id="expression">0</div>
+                            <div class="result-display" id="result">0</div>
+                        </div>
+                        
+                        <div class="calculator-controls">
+                            <div class="calculator-buttons">
+                                <div class="row">
+                                    <button class="btn btn-secondary" data-op="power">x<sup>y</sup></button>
+                                    <button class="btn btn-secondary" data-op="modulo">%</button>
+                                    <button class="btn btn-danger" id="clear">C</button>
+                                    <button class="btn btn-warning" id="delete"><i class="fas fa-backspace"></i></button>
+                                </div>
+                                
+                                <div class="row">
+                                    <button class="btn" data-num="7">7</button>
+                                    <button class="btn" data-num="8">8</button>
+                                    <button class="btn" data-num="9">9</button>
+                                    <button class="btn btn-operation" data-op="divide">÷</button>
+                                </div>
+                                
+                                <div class="row">
+                                    <button class="btn" data-num="4">4</button>
+                                    <button class="btn" data-num="5">5</button>
+                                    <button class="btn" data-num="6">6</button>
+                                    <button class="btn btn-operation" data-op="multiply">×</button>
+                                </div>
+                                
+                                <div class="row">
+                                    <button class="btn" data-num="1">1</button>
+                                    <button class="btn" data-num="2">2</button>
+                                    <button class="btn" data-num="3">3</button>
+                                    <button class="btn btn-operation" data-op="subtract">-</button>
+                                </div>
+                                
+                                <div class="row">
+                                    <button class="btn" data-num="0">0</button>
+                                    <button class="btn" data-num=".">.</button>
+                                    <button class="btn btn-success" id="equals">=</button>
+                                    <button class="btn btn-operation" data-op="add">+</button>
+                                </div>
+                            </div>
+                            
+                            <div class="keyboard-hint">
+                                <i class="fas fa-keyboard"></i>
+                                <span>Поддерживается ввод с клавиатуры</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="api-section">
+                    <div class="section-header">
+                        <i class="fas fa-code"></i>
+                        <h2>Тестирование API</h2>
+                    </div>
+                    
+                    <div class="api-controls-card">
+                        <div class="input-group">
+                            <div class="input-with-label">
+                                <label for="numA">Число A</label>
+                                <input type="number" id="numA" placeholder="Введите число" value="15">
+                            </div>
+                            
+                            <div class="input-with-label">
+                                <label for="operation">Операция</label>
+                                <select id="operation">
+                                    <option value="add">Сложение (+)</option>
+                                    <option value="subtract">Вычитание (-)</option>
+                                    <option value="multiply">Умножение (×)</option>
+                                    <option value="divide">Деление (÷)</option>
+                                    <option value="power">Степень (^)</option>
+                                    <option value="modulo">Остаток (%)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-with-label">
+                                <label for="numB">Число B</label>
+                                <input type="number" id="numB" placeholder="Введите число" value="3">
+                            </div>
+                        </div>
+                        
+                        <div class="api-buttons">
+                            <button id="apiGet" class="api-btn api-btn-get">
+                                <i class="fas fa-cloud-download-alt"></i>
+                                <span>GET запрос</span>
+                                <small>через параметры URL</small>
+                            </button>
+                            
+                            <button id="apiPost" class="api-btn api-btn-post">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>POST запрос</span>
+                                <small>через JSON тело</small>
+                            </button>
+                        </div>
+                        
+                        <div class="api-response">
+                            <div class="response-header">
+                                <i class="fas fa-server"></i>
+                                <h3>Ответ сервера</h3>
+                                <div class="response-status" id="responseStatus">Ожидание...</div>
+                            </div>
+                            <pre id="apiResponse">{
+  "status": "готов к работе",
+  "message": "Нажмите на кнопку для тестирования API"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h3>Эндпоинты API</h3>
+                    <ul class="info-list">
+                        <li>
+                            <code>GET /api/calculate</code>
+                            <span class="list-desc">Вычисление через параметры</span>
+                        </li>
+                        <li>
+                            <code>POST /api/calculate</code>
+                            <span class="list-desc">Вычисление через JSON</span>
+                        </li>
+                        <li>
+                            <code>GET /api/operations</code>
+                            <span class="list-desc">Список операций</span>
+                        </li>
+                        <li>
+                            <code>GET /api/health</code>
+                            <span class="list-desc">Статус сервера</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3>Технологии</h3>
+                    <ul class="info-list">
+                        <li>
+                            <i class="fab fa-node-js"></i>
+                            <span>Node.js + Express</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-layer-group"></i>
+                            <span>MVC архитектура</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-code"></i>
+                            <span>RESTful API</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-bug"></i>
+                            <span>Middleware логирование</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h3>Требования</h3>
+                    <ul class="info-list">
+                        <li class="requirement fulfilled">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Express сервер</span>
+                        </li>
+                        <li class="requirement fulfilled">
+                            <i class="fas fa-check-circle"></i>
+                            <span>GET/POST маршруты</span>
+                        </li>
+                        <li class="requirement fulfilled">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Статические файлы</span>
+                        </li>
+                        <li class="requirement fulfilled">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Middleware</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="example-section">
+                <div class="section-header">
+                    <i class="fas fa-terminal"></i>
+                    <h2>Примеры запросов</h2>
+                </div>
+                
+                <div class="code-examples">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="method get">GET</span>
+                            <span class="endpoint">/api/calculate?a=10&b=5&operation=multiply</span>
+                        </div>
+                        <pre class="code-content">fetch('/api/calculate?a=10&b=5&operation=multiply')
+  .then(response => response.json())
+  .then(data => console.log(data));</pre>
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="method post">POST</span>
+                            <span class="endpoint">/api/calculate</span>
+                        </div>
+                        <pre class="code-content">fetch('/api/calculate', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    a: 10,
+    b: 5,
+    operation: 'multiply'
+  })
+})</pre>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="server-status">
+                    <div class="status-indicator" id="statusIndicator"></div>
+                    <span id="serverStatus">Проверка подключения...</span>
+                </div>
+                
+                <div class="footer-info">
+                    <div class="student-info">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Контрольная работа по Express.js</span>
+                    </div>
+                    
+                    <div class="tech-stack">
+                        <i class="fab fa-node"></i>
+                        <i class="fas fa-server"></i>
+                        <i class="fab fa-js"></i>
+                        <i class="fab fa-github"></i>
+                    </div>
+                    
+                    <div class="timestamp">
+                        <i class="far fa-clock"></i>
+                        <span id="currentTime"></span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
